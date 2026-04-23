@@ -99,11 +99,10 @@ Supports uploading arbitrary images via the **Score tab**.
 
 Launch with:
 
-```bash
+
 # Always use this — avoids system Python picking up wrong torch
 python -m streamlit run app/streamlit_app.py
-Tab Overview
-Tab	Purpose
+Tab Overview                       Tab	Purpose
 Train	Configure and launch training; streams live loss metrics
 Generate	Load a checkpoint, select a class, generate image grids
 Evolve	Run the latent GA to breed high-scoring images
@@ -119,6 +118,7 @@ Install
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+
 Train
 # GP mode (recommended)
 python -m src.train --mode gp --epochs 50
@@ -140,12 +140,14 @@ Epochs 1–20: W distances in reasonable range, signs of early learning
 Epochs 20–40: Oscillation with sign flips — critic-generator chasing
 Epoch 41: MPS thermal/memory event caused severe slowdown and loss spike
 Epochs 43–50: Critic divergence (W reaching ±500), loss_g in the thousands
+
 Best checkpoints from this run (by W stability):
 
 Checkpoint	W	Notes
 epoch_32.pt	-4.61	Most stable window in second half
 epoch_40.pt	-25.6	Last save before epoch 41 crash
 epoch_24.pt	-0.109	Closest to 0 but surrounded by instability
+
 Likely causes of divergence:
 
 Learning rate possibly too high → critic/generator oscillation
