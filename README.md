@@ -99,81 +99,121 @@ Supports uploading arbitrary images via the **Score tab**.
 
 Launch with:
 
-
+```bash
 # Always use this — avoids system Python picking up wrong torch
 python -m streamlit run app/streamlit_app.py
-Tab Overview                       Tab	Purpose
-Train	Configure and launch training; streams live loss metrics
-Generate	Load a checkpoint, select a class, generate image grids
-Evolve	Run the latent GA to breed high-scoring images
-Score	Upload images and get critic anomaly scores
-The class dropdown exists because this is a conditional model — the generator and critic both require a class label input. Selecting a class tells the generator which of the 10 CIFAR-10 categories to produce.
+```
 
-Setup
-Requirements
-Python 3.10+
-PyTorch with MPS support (Apple Silicon) or CUDA
-See requirements.txt
-Install
+### Tab Overview
+
+| Tab | Purpose |
+|-----|---------|
+| **Train** | Configure and launch training; streams live loss metrics |
+| **Generate** | Load a checkpoint, select a class, generate image grids |
+| **Evolve** | Run the latent GA to breed high-scoring images |
+| **Score** | Upload images and get critic anomaly scores |
+
+> The class dropdown exists because this is a conditional model — the generator and critic both require a class label input. Selecting a class tells the generator which of the 10 CIFAR-10 categories to produce.
+
+---
+
+## Setup
+
+### Requirements
+- Python 3.10+
+- PyTorch with MPS support (Apple Silicon) or CUDA
+- See `requirements.txt` for full dependency list
+
+### Installation
+
+```bash
 python -m venv .venv
-source .venv/bin/activate
+source .venv/bin/activate  # On Windows: .venv\Scripts\activate
 pip install -r requirements.txt
+```
 
-Train
-# GP mode (recommended)
+### Quick Start
+
+**Train (GP mode — recommended):**
+```bash
 python -m src.train --mode gp --epochs 50
+```
 
-# Weight clipping mode
+**Train (Weight clipping mode):**
+```bash
 python -m src.train --mode clip --epochs 50
-Generate
+```
+
+**Generate:**
+```bash
 python -m src.generate --checkpoint checkpoints/epoch_40.pt --class 3 --n 16
-Plot Training Curves
+```
+
+**Plot training curves:**
+```bash
 python plot_training.py --log logs/train_log.csv
-Training — Current Status
-Run 1: GP Mode, 50 Epochs (COMPLETED)
-Device: Apple M5 MPS backend
-Dataset: CIFAR-10 (50,000 training images, 781 batches/epoch)
-Runtime: ~3–3.5 min/epoch (epoch 41 anomaly: 18 min due to MPS thermal throttle)
-Loss observations:
+```
 
-Epochs 1–20: W distances in reasonable range, signs of early learning
-Epochs 20–40: Oscillation with sign flips — critic-generator chasing
-Epoch 41: MPS thermal/memory event caused severe slowdown and loss spike
-Epochs 43–50: Critic divergence (W reaching ±500), loss_g in the thousands
+---
 
-Best checkpoints from this run (by W stability):
+## Training Status
 
-Checkpoint	W	Notes
-epoch_32.pt	-4.61	Most stable window in second half
-epoch_40.pt	-25.6	Last save before epoch 41 crash
-epoch_24.pt	-0.109	Closest to 0 but surrounded by instability
+### Run 1: GP Mode, 50 Epochs ✓ **COMPLETED**
 
-Likely causes of divergence:
+**Hardware & Dataset:**
+- Device: Apple M5 MPS backend
+- Dataset: CIFAR-10 (50,000 training images, 781 batches/epoch)
+- Runtime: ~3–3.5 min/epoch (epoch 41 anomaly: 18 min due to MPS thermal throttle)
 
-Learning rate possibly too high → critic/generator oscillation
-λ value — verify it's set to 10
-MPS epoch 41 event may have corrupted optimizer state for subsequent epochs
-What's Left
-Training
- Clip mode run — 50 epochs with --mode clip, compare against GP run
- Hyperparameter tuning — try TTUR (gen LR 1e-4, critic LR 4e-4), n_critic=5
- Stabilized GP rerun — with confirmed λ=10 and clipped gradient norms
- FID evaluation — quantitative image quality metric
-Features
- Latent arithmetic demo (swap class embeddings on fixed z)
- Evolve tab end-to-end test with a converged checkpoint
- Score tab: batch scoring + histogram visualization
- Checkpoint browser in Generate tab (auto-detect available .pt files)
-Infrastructure
- requirements.txt pinned versions
- Argument parser polish (--resume, --save-every flags)
- Loss curve auto-save to CSV during training (currently manual?)
- MPS memory management: periodic torch.mps.empty_cache() calls
-References
-Arjovsky et al. (2017) — Wasserstein GAN
-Gulrajani et al. (2017) — Improved Training of WGANs
-Mirza & Osindero (2014) — Conditional GAN
-CIFAR-10 Dataset — Krizhevsky, 2009
+**Loss Observations:**
+- **Epochs 1–20:** W distances in reasonable range, signs of early learning
+- **Epochs 20–40:** Oscillation with sign flips — critic-generator chasing
+- **Epoch 41:** MPS thermal/memory event caused severe slowdown and loss spike
+- **Epochs 43–50:** Critic divergence (W reaching ±500), loss_g in the thousands
+
+**Best Checkpoints (by W stability):**
+
+| Checkpoint | W | Notes |
+|------------|---|-------|
+| `epoch_32.pt` | -4.61 | Most stable window in second half |
+| `epoch_40.pt` | -25.6 | Last save before epoch 41 crash |
+| `epoch_24.pt` | -0.109 | Closest to 0 but surrounded by instability |
+
+**Likely Causes of Divergence:**
+- Learning rate possibly too high → critic/generator oscillation
+- λ value — verify it's set to 10
+- MPS epoch 41 event may have corrupted optimizer state for subsequent epochs
+
+---
+
+## What's Left
+
+### Training
+- [ ] Clip mode run — 50 epochs with `--mode clip`, compare against GP run
+- [ ] Hyperparameter tuning — try TTUR (gen LR 1e-4, critic LR 4e-4), n_critic=5
+- [ ] Stabilized GP rerun — with confirmed λ=10 and clipped gradient norms
+- [ ] FID evaluation — quantitative image quality metric
+
+### Features
+- [ ] Latent arithmetic demo (swap class embeddings on fixed z)
+- [ ] Evolve tab end-to-end test with a converged checkpoint
+- [ ] Score tab: batch scoring + histogram visualization
+- [ ] Checkpoint browser in Generate tab (auto-detect available .pt files)
+
+### Infrastructure
+- [ ] Pin versions in `requirements.txt`
+- [ ] Argument parser polish (`--resume`, `--save-every` flags)
+- [ ] Loss curve auto-save to CSV during training (currently manual?)
+- [ ] MPS memory management: periodic `torch.mps.empty_cache()` calls
+
+---
+
+## References
+
+- Arjovsky et al. (2017) — [Wasserstein GAN](https://arxiv.org/abs/1701.07875)
+- Gulrajani et al. (2017) — [Improved Training of WGANs](https://arxiv.org/abs/1704.00028)
+- Mirza & Osindero (2014) — [Conditional GAN](https://arxiv.org/abs/1411.1784)
+- [CIFAR-10 Dataset](https://www.cs.toronto.edu/~kriz/cifar.html) — Krizhevsky, 2009
 
 ---
 
