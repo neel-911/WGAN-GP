@@ -1,0 +1,80 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg
+*.egg-info/
+dist/
+build/
+eggs/
+parts/
+var/
+sdist/
+develop-eggs/
+.installed.cfg
+lib/
+lib64/
+
+# Virtual environments
+.venv/
+venv/
+ENV/
+env/
+.env
+
+# PyTorch checkpoints and model weights
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+
+# Training outputs
+logs/
+outputs/
+runs/
+wandb/
+*.csv
+
+# Generated images
+*.png
+*.jpg
+*.jpeg
+generated/
+samples/
+grids/
+
+# Jupyter (just in case)
+.ipynb_checkpoints/
+*.ipynb
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+Icon?
+._*
+.Spotlight-V3/
+.Trashes
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Streamlit
+.streamlit/secrets.toml
+
+# CIFAR-10 raw data (large binary files)
+data/
+*.tar.gz
+*.tar
+cifar-10-batches-py/
+cifar-10-python.tar.gz
+
+# Profiling
+*.prof
+*.lprof
